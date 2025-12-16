@@ -1,2 +1,8 @@
 .nrepl-port
 .cpcache
+
+bin/
+*.o
+
+# Ada
+*.ali
