@@ -1,5 +1,4 @@
 with Ada.Text_IO; use Ada.Text_IO;
--- with Ada.Command_Line; use Ada.Command_Line;
 with Ada.Containers.Vectors;
 with Ada.Containers.Ordered_Maps;
 
@@ -36,12 +35,16 @@ procedure Day01 is
 
    type Answer is new Long_Long_Integer;
    
-   function Part1(Ids : Thing_Id_Vector) return Answer is
+   generic
+      with function Choose(Left, Right : Natural) return Boolean;
+   function Solve(Ids : Thing_Id_Vector) return Answer;
+
+   function Solve(Ids : Thing_Id_Vector) return Answer is
       package Count_Maps is new Ada.Containers.Ordered_Maps (Thing_Id, Natural);
       Counts: Count_Maps.Map;
 
-      type Top_Thing_Ids is array(1..3) of Thing_Id_Or_None;
-      Top : Top_Thing_Ids := [others => Thing_Id_None];
+      type Chosen_Thing_Ids is array(1..3) of Thing_Id_Or_None;
+      Chosen : Chosen_Thing_Ids := [others => Thing_Id_None];
 
       Result : Answer;
    begin
@@ -54,23 +57,23 @@ procedure Day01 is
          end if;
       end loop;
 
-      -- Find the ids with the most counts
+      -- Find the ids with the best counts
       for Id_Cursor in Counts.Iterate loop
          declare
             Id : constant Thing_Id := Count_Maps.Key(Id_Cursor);
          begin
-            for I in Top'Range loop
+            for I in Chosen'Range loop
                declare
-                  Top_Id : constant Thing_Id_Or_None := Top(I);
+                  Chosen_Id : constant Thing_Id_Or_None := Chosen(I);
                begin
-                  if Top_Id = Thing_Id_None then
-                     Top(I) := Id;
+                  if Chosen_Id = Thing_Id_None then
+                     Chosen(I) := Id;
                      exit;
-                  elsif Counts(Id) > Counts(Top_Id) then
-                     for J in reverse I + 1 .. Top'Last loop
-                        Top(J) := Top(J - 1);
+                  elsif Choose(Counts(Id), Counts(Chosen_Id)) then
+                     for J in reverse I + 1 .. Chosen'Last loop
+                        Chosen(J) := Chosen(J - 1);
                      end loop;
-                     Top(I) := Id;
+                     Chosen(I) := Id;
                      exit;
                   end if;
                end;
@@ -79,17 +82,21 @@ procedure Day01 is
       end loop;
 
       Result := 1;
-      for Id of Top loop
+      for Id of Chosen loop
          if Id /= Thing_Id_None then
             Result := Result * Answer(Id);
          end if;
       end loop;
 
       return Result;
-   end Part1;
+   end Solve;
+
+   function Part1 is new Solve(">");
+   function Part2 is new Solve("<");
 
    Thing_Ids : constant Thing_Id_Vector := Load ("day01.input");
    -- Example_Thing_Ids : constant Thing_Id_Vector := Load ("day01.example");
 begin
    Put_Line("Part1:" & Part1(Thing_Ids)'Image);
+   Put_Line("Part2:" & Part2(Thing_Ids)'Image);
 end Day01;
