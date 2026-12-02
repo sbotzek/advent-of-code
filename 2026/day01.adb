@@ -4,13 +4,28 @@ with Ada.Containers.Ordered_Maps;
 
 procedure Day01 is
    -- overkill for advent of code, but hey let's do it
-   type Thing_Id_Or_None is new Integer range -1 .. Integer'Last;
-   subtype Thing_Id is Thing_Id_Or_None range 0 .. Thing_Id_Or_None'Last;
-   Thing_Id_None : constant Thing_Id_Or_None := -1;
+   type Thing_Id_Or_None is new Integer range 0 .. Integer'Last;
+   subtype Thing_Id is Thing_Id_Or_None range 1 .. Thing_Id_Or_None'Last;
+   Thing_Id_None : constant Thing_Id_Or_None := 0;
+   -- ...more overkill: ditch operators we don't need...
+   function "+"(Left, Right : Thing_Id_Or_None) return Thing_Id_Or_None is abstract;
+   function "-"(Left, Right : Thing_Id_Or_None) return Thing_Id_Or_None is abstract;
+   function "*"(Left, Right : Thing_Id_Or_None) return Thing_Id_Or_None is abstract;
+   function "/"(Left, Right : Thing_Id_Or_None) return Thing_Id_Or_None is abstract;
+   function "mod"(Left, Right : Thing_Id_Or_None) return Thing_Id_Or_None is abstract;
+   function "rem"(Left, Right : Thing_Id_Or_None) return Thing_Id_Or_None is abstract;
+   function "**"(Left : Thing_Id_Or_None; Right : Natural) return Thing_Id_Or_None is abstract;
+   function "+"(Right : Thing_Id_Or_None) return Thing_Id_Or_None is abstract;
+   function "-"(Right : Thing_Id_Or_None) return Thing_Id_Or_None is abstract;
+   function "abs"(Right : Thing_Id_Or_None) return Thing_Id_Or_None is abstract;
+   -- ...private types is probably how I'd normally do this, but not gonna do
+   -- that here cuz I don't feel like it
 
    package Thing_Id_Vectors is new Ada.Containers.Vectors(Positive, Thing_Id);
    subtype Thing_Id_Vector is Thing_Id_Vectors.Vector;
 
+   -- I could load directly into a map for better performance, but I'm not
+   -- gonna. I prefer to load -> solve for advent of code.
    function Load(Filename : String) return Thing_Id_Vector is
       File : File_Type;
       Result : Thing_Id_Vector;
@@ -34,11 +49,14 @@ procedure Day01 is
    end Load;
 
    type Answer is new Long_Long_Integer;
+   -- ...Answer is a number, so let's keep all its operators
    
+   -- Hark, a generic function!  First we declare it...
    generic
-      with function Choose(Left, Right : Natural) return Boolean;
+      with function Better(Left, Right : Natural) return Boolean;
    function Solve(Ids : Thing_Id_Vector) return Answer;
 
+   -- ...then we give it a body...
    function Solve(Ids : Thing_Id_Vector) return Answer is
       package Count_Maps is new Ada.Containers.Ordered_Maps (Thing_Id, Natural);
       Counts: Count_Maps.Map;
@@ -69,7 +87,7 @@ procedure Day01 is
                   if Chosen_Id = Thing_Id_None then
                      Chosen(I) := Id;
                      exit;
-                  elsif Choose(Counts(Id), Counts(Chosen_Id)) then
+                  elsif Better(Counts(Id), Counts(Chosen_Id)) then
                      for J in reverse I + 1 .. Chosen'Last loop
                         Chosen(J) := Chosen(J - 1);
                      end loop;
@@ -91,6 +109,7 @@ procedure Day01 is
       return Result;
    end Solve;
 
+   -- ...now we instantiate it!  Yes, we instantiate functions in Ada.
    function Part1 is new Solve(">");
    function Part2 is new Solve("<");
 
