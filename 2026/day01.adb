@@ -4,9 +4,9 @@ with Ada.Containers.Ordered_Maps;
 
 procedure Day01 is
    -- overkill for advent of code, but hey let's do it
-   type Thing_Id_Or_None is new Integer range 0 .. Integer'Last;
-   subtype Thing_Id is Thing_Id_Or_None range 1 .. Thing_Id_Or_None'Last;
-   Thing_Id_None : constant Thing_Id_Or_None := 0;
+   type Thing_Id_Or_None is range 99 .. 999;
+   subtype Thing_Id is Thing_Id_Or_None range 100 .. Thing_Id_Or_None'Last;
+   Thing_Id_None : constant Thing_Id_Or_None := 99;
    -- ...more overkill: ditch operators we don't need...
    function "+"(Left, Right : Thing_Id_Or_None) return Thing_Id_Or_None is abstract;
    function "-"(Left, Right : Thing_Id_Or_None) return Thing_Id_Or_None is abstract;
