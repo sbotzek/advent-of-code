@@ -72,7 +72,7 @@ procedure Day03 is
                   Y_Remaining : constant Natural := Grid'Length(2) - Y;
                   Min_Remaining : constant Natural := Integer'Min(X_Remaining, Y_Remaining);
                begin
-                  for J in Natural range 1 .. Min_Remaining loop
+                  for J in 1 .. Min_Remaining loop
                      if Grid(X + J, Y) = Tree and then Grid(X, Y + J) = Tree and then Grid(X + J, Y + J) = Tree then
                         Square_Count := Square_Count + 1;
                      end if;
@@ -95,15 +95,15 @@ procedure Day03 is
                   X_Remaining : constant Natural := Grid'Length(1) - X;
                   Y_Remaining : constant Natural := Grid'Length(2) - Y;
                begin
-                  for X_Mod in Natural range 1 .. X_Remaining loop
-                     for Y_Mod in Natural range 0 .. Y_Remaining loop
+                  for DX in 1 .. X_Remaining loop
+                     for DY in 0 .. Y_Remaining loop
                         declare
-                           X2 : Integer := X + X_Mod;
-                           Y2 : Integer := Y + Y_Mod;
-                           X3 : Integer := X2 - Y_Mod;
-                           Y3 : Integer := Y2 + X_Mod;
-                           X4 : Integer := X3 - X_Mod;
-                           Y4 : Integer := Y3 - Y_Mod;
+                           X2 : constant Integer := X + DX;
+                           Y2 : constant Integer := Y + DY;
+                           X3 : constant Integer := X2 - DY;
+                           Y3 : constant Integer := Y2 + DX;
+                           X4 : constant Integer := X3 - DX;
+                           Y4 : constant Integer := Y3 - DY;
                         begin
                            if In_Grid(Grid, X2, Y2) and then In_Grid(Grid, X3, Y3) and then In_Grid(Grid, X4, Y4)
                               and then Grid(X2, Y2) = Tree and then Grid(X3, Y3) = Tree and then Grid(X4, Y4) = Tree then
