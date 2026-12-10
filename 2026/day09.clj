@@ -1,5 +1,6 @@
 (ns day09
-  (:require [clojure.string :as str]))
+  (:require [clojure.set :as set]
+            [clojure.string :as str]))
 
 (def shapes {\| #{:n :s}
              \- #{:e :w}
@@ -80,4 +81,67 @@
        (repeat-until-stable prune-step)
        (print-time)))
 
+(defn loop-length
+  "Number of tiles in the loop through start."
+  [grid start]
+  (loop [pos start
+         from nil
+         n 1]
+    (let [d (first (disj (shapes (first (grid pos))) from))
+          pos' (mapv + pos (dirs d))]
+      (if (= pos' start)
+        n
+        (recur pos' (reverse-dir d) (inc n))))))
+
+(defn definite-dirs
+  [grid pos]
+  (apply set/intersection (map shapes (grid pos))))
+
+(defn walk
+  "Follows definite connections from start; returns [end length]."
+  [grid start]
+  (loop [pos start
+         from nil
+         n 1]
+    (if-let [d (first (disj (definite-dirs grid pos) from))]
+      (recur (mapv + pos (dirs d)) (reverse-dir d) (inc n))
+      [pos n])))
+
+(defn forbid-short-loops
+  "Drops candidates that would join the two ends of a path that misses part of the board."
+  [grid]
+  (if (some empty? (vals grid))
+    grid
+    (reduce (fn [grid' a]
+              (let [[b n] (walk grid a)
+                    d (some (fn [[d delta]] (when (= b (mapv + a delta)) d)) dirs)]
+                (if (and d (< 2 n (count grid)))
+                  (update grid' a (fn [candidates]
+                                    (set (remove #(contains? (shapes %) d) candidates))))
+                  grid')))
+            grid
+            (filter #(= 1 (count (definite-dirs grid %))) (keys grid)))))
+
+(defn solve
+  "Deduces what it can, then guesses a shape and backtracks on dead ends."
+  [grid]
+  (let [grid (repeat-until-stable
+              #(forbid-short-loops (repeat-until-stable prune-step %))
+              grid)
+        undecided (filter #(< 1 (count (val %))) grid)]
+    (cond
+      (some empty? (vals grid)) nil
+      (seq undecided) (let [[pos candidates] (apply min-key (comp count val) undecided)]
+                        (some #(solve (assoc grid pos #{%})) candidates))
+      (= (count grid) (loop-length grid (key (first grid)))) grid)))
+
+(defn part2
+  [filename]
+  (->> filename
+       (slurp)
+       (parse)
+       (solve)
+       (print-time)))
+
 (println "part1: " (part1 "day09.input"))
+(println "part2: " (part2 "day09.input"))
